@@ -473,8 +473,9 @@ const CONFIG = {
   shoreBushes: { on: true, dir: 'assets/bg2/bushes/', period: 12, ampMult: 3.2, gust: 0.35, bend: 0.04, bakeSide: null,
     instances: [{"asset":"fern","side":"left","x":0.325,"y":0.84,"w":0.27,"h":0.48,"amplitude":0.011,"cycles":1,"phase":0.8},{"asset":"fern","side":"right","x":0.72,"y":0.84,"w":0.27,"h":0.48,"amplitude":0.012,"cycles":1,"phase":2.2},{"asset":"reeds_left","side":"left","x":0.105,"y":0.91,"w":0.34,"h":0.86,"amplitude":0.019,"cycles":2,"phase":0.2},{"asset":"reeds_right","side":"right","x":0.895,"y":0.91,"w":0.35,"h":0.88,"amplitude":0.017,"cycles":2,"phase":1.4},{"asset":"fern","side":"left","x":0.18,"y":0.87,"w":0.28,"h":0.36,"amplitude":0.014,"cycles":2,"phase":2.5},{"asset":"fern","side":"right","x":0.85,"y":0.87,"w":0.28,"h":0.36,"amplitude":0.013,"cycles":2,"phase":3.3},{"asset":"lotus_pair","side":"left","x":0.21,"y":0.88,"w":0.22,"h":0.52,"amplitude":0.012,"cycles":1,"phase":1.1},{"asset":"rocks_left","side":"left","x":0.23,"y":1,"w":0.48,"h":0.31,"amplitude":0,"cycles":1,"phase":0},{"asset":"rocks_right","side":"right","x":0.77,"y":1,"w":0.48,"h":0.33,"amplitude":0,"cycles":1,"phase":0}] },
 
+  mergeWin: { window: 0.6, minMerges: 3, hold: 1.3, cooldown: 1.8, vol: 0.55 },
   shiny: { dropChance: 0.034, dropPity: 40, chance: 0, comboBoost: 0, pity: 1e9,
-    coinMult: 6, minCoins: 8, minStep: 3, maxBonus: 60, boostChance: 0.2, maxLevel: 10,
+    coinMult: 6, minCoins: 8, minStep: 3, maxBonus: 60, boostChance: 0.2, maxLevel: 20,
     sweepEvery: 2.6, sweepDur: 1.3, sparkleRate: 0.7, pearlAlpha: 0.42, glints: [[0.70,0.30,1.0],[0.30,0.66,0.75]], glintPeriod: 1.7, glintSize: 0.13,
 
     look: [
@@ -580,6 +581,12 @@ const sound = {
     const el=this.sampleEls[i]; if(!el) return false; const c=el.cloneNode(); c._baseVolume=vol; c.volume=Math.min(1,vol*audioLevels.effects/audioDefaults.effects); this.activeEls.add(c); c.addEventListener('ended',()=>this.activeEls.delete(c),{once:true}); c.addEventListener('error',()=>this.activeEls.delete(c),{once:true}); c.preservesPitch=false; c.mozPreservesPitch=false; c.playbackRate=rate; c.play().catch(()=>{}); return true; },
   merge(level,combo){ music.duckNow();
 
+    const now=performance.now()/1000, W=CONFIG.mergeWin;    this._mg=(this._mg||[]).filter(t=>now-t<W.window); this._mg.push(now);
+    const sinceWin=now-(this._winAt==null?-99:this._winAt);
+    if(this._mg.length>=W.minMerges||sinceWin<W.hold){
+      if(this._mg.length>=W.minMerges&&sinceWin>=W.cooldown){ this._winAt=now; this.win(); }
+      return; }
+
     const n=Math.min(10,level+2), rate=Math.pow(2,Math.min(combo,4)*0.8/12)*(0.985+Math.random()*0.03);
     if(this.sample(n,rate,0.75)){ if(combo>0){ const f=523*Math.pow(2,this.PENTA[Math.min(combo,6)]/12); this.voice(f,f,0.32,0.016,{delay:0.06,lp:1600,attack:0.02}); } return; }
     const f=392*Math.pow(2,this.PENTA[Math.min(combo,10)]/12)*Math.pow(2,-level/18);
@@ -587,6 +594,10 @@ const sound = {
     this.voice(f*2,f*2,0.32,0.045,{delay:0.03,attack:0.01,lp:5000});
     this.voice(f*3,f*3,0.22,0.018,{delay:0.05,attack:0.01,lp:6000});
   },
+
+  win(){ const base=392; [0,2,4,7,9,12].forEach((st,i)=>{ const f=base*Math.pow(2,st/12), d=i*0.075;
+      this.voice(f*0.78,f,0.3,0.11,{delay:d,glide:0.06,attack:0.014,lp:2000}); this.voice(f*2,f*2,0.26,0.028,{delay:d+0.02,attack:0.01,lp:4500}); });
+    [0,4,7].forEach(st=>{ const f=523*Math.pow(2,st/12); this.voice(f,f,1.0,0.04,{delay:0.5,attack:0.04,lp:2400}); this.voice(f*2,f*2,0.7,0.012,{delay:0.52,attack:0.03,lp:5000}); }); },
   premium(lvl){ const base=523*Math.pow(2,Math.min(lvl-10,9)/24);
     [0,4,7,12,16].forEach((st,i)=>{ const f=base*Math.pow(2,st/12); this.voice(f,f,0.5,0.05,{delay:0.09+i*0.07,lp:6000,attack:0.006}); this.voice(f*2,f*2,0.35,0.018,{delay:0.11+i*0.07,lp:8000,attack:0.004}); }); },
   shiny(){ [1568,2093,2637].forEach((f,i)=>this.voice(f,f,0.35,0.035,{delay:i*0.05,lp:9000,attack:0.004})); this.voice(3136,3136,0.6,0.015,{delay:0.18,lp:10000,attack:0.003}); },
@@ -665,7 +676,7 @@ const imgList = { bush_rocks_left:'assets/bg2/bushes/rocks_left.png', bush_rocks
 for(const [bug,parts] of Object.entries({firefly_gold:['body','wing'],firefly_mint:['body','wing']}))
   for(const pt of parts) imgList['ins_'+bug+'_'+pt]='assets/insects/'+bug+'_'+pt+'.png';
 for(let i=1;i<=L.length;i++) imgList['frog'+i] = 'assets/frog_'+String(i).padStart(2,'0')+'.png';
-for(let i=1;i<=10;i++) imgList['shiny'+i] = 'assets/frog_'+String(i).padStart(2,'0')+'_shiny.png';
+for(let i=1;i<=L.length;i++) imgList['shiny'+i] = 'assets/frog_'+String(i).padStart(2,'0')+'_shiny.png';
 function loadImages(){ return Promise.all(Object.entries(imgList).map(([k,src])=>new Promise(res=>{ const im=new Image(); im.onload=()=>{IMG[k]=im;res();}; im.onerror=()=>res(); im.src=src; }))); }
 
 let bodies=[], parts=[], popups=[], shakeFx=0;
@@ -1921,7 +1932,7 @@ function setGT(id,txt){ const el=document.getElementById(id); el.dataset.text=tx
 let lastGoalIcon='';
 
 function updateNextIcon(){ const coming=(spawnT<=0||jokerHeld), lv=coming?heldLevel:nextLevel, sh=coming?heldShiny:nextShiny;
-  const ni=document.getElementById('nextImg'), want=sh&&lv<10?imgList['shiny'+(lv+1)]:imgList['frog'+(lv+1)]; if(ni.dataset.src!==want){ ni.src=want; ni.dataset.src=want; }
+  const ni=document.getElementById('nextImg'), want=sh&&lv<CONFIG.shiny.maxLevel&&imgList['shiny'+(lv+1)]?imgList['shiny'+(lv+1)]:imgList['frog'+(lv+1)]; if(ni.dataset.src!==want){ ni.src=want; ni.dataset.src=want; }
   document.getElementById('nextBox').classList.toggle('shiny',!!sh); }
 function updateHud(){
   updateNextIcon();

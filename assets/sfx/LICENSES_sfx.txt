@@ -14,3 +14,6 @@ v0.16 (2026-11-07) — три отдельных звуковых канала: 
 - "Small waves, rocks and beach" (#1445) — https://bigsoundbank.com/small-waves-rocks-and-beach-s1445.html
 - "Campaign at night #4" (#1880), далёкие сверчки, приглушены — https://bigsoundbank.com/campaign-at-night-4-s1880.html
 gf_frogs_ambience.mp3 (жаба #1666) больше не используется.
+
+
+v0.41.0 (2026-12-18): звук «win» (серия из 3+ слияний) собран в самой игре из синусоид, файлов нет; чужих прав не требует.
