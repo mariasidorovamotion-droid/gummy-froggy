@@ -162,14 +162,19 @@
   .window .album-cell.locked{cursor:default} .window .album-cell.locked img{filter:brightness(0);opacity:.16}
   .window .album-cell.fresh{box-shadow:inset 0 0 0 2px #85ae42}
 
-  .window .evo-scroll{width:100%;max-height:calc(var(--evo-max-rows,5)*(var(--evo-cell) + var(--evo-row-gap)) + 12px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable both-edges;margin-bottom:20px;--evo-cell:48px;--evo-row-gap:16px;--evo-cols:5}
-  .window .evo-grid{display:grid;grid-template-columns:repeat(var(--evo-cols),var(--evo-cell));grid-auto-rows:auto;justify-content:center;align-items:center;column-gap:20px;row-gap:var(--evo-row-gap);width:100%;padding:6px 0}
+  .window .evo-scroll{width:100%;overflow:hidden;margin-bottom:14px;touch-action:pan-y;--evo-cell:84px;--evo-row-gap:12px;--evo-cols:3;--evo-gap:22px}
+  .window .evo-grid{display:flex;width:100%;transition:transform .35s cubic-bezier(.3,.9,.3,1)}
+  .window .evo-page{flex:0 0 100%;display:grid;grid-template-columns:repeat(var(--evo-cols),var(--evo-cell));justify-content:center;align-content:start;column-gap:var(--evo-gap);row-gap:var(--evo-row-gap);padding:4px 0}
+  .window .evo-page .evo-cell:nth-child(3n+1):last-child{grid-column:2}
+  .window .evo-dots{display:flex;justify-content:center;gap:2px;margin:-6px 0 16px;min-height:24px} .window .evo-dots[hidden]{display:none}
+  .window .evo-dots button{width:30px;height:24px;border:0;padding:0;background:none;cursor:pointer;display:grid;place-items:center} .window .evo-dots button::before{content:'';width:12px;height:12px;border-radius:6px;background:#d6bf98;transition:width .2s,background .2s} .window .evo-dots button.on::before{width:26px;background:#8a5a2c}
   .window.evo .caption{text-align:center;margin:0 0 4px}
-  .window .evo-cell{position:relative;width:var(--evo-cell);display:grid;place-items:center} .window .evo-cell img{width:100%;aspect-ratio:1;object-fit:contain;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+
+  .window .evo-cell{position:relative;width:var(--evo-cell);aspect-ratio:1;display:grid;place-items:center} .window .evo-cell img{width:86%;aspect-ratio:1;object-fit:contain;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
   .window .evo-cell.unseen img{filter:brightness(0);opacity:.2}
-  .window .evo-cell.hand::before,.window .evo-cell.goal::before{content:'';position:absolute;inset:-9%;border-radius:50%}
-  .window .evo-cell.hand::before{box-shadow:0 0 0 3px #35b8ab} .window .evo-cell.goal::before{box-shadow:0 0 0 3px #e9a400,0 0 10px 2px #ffd84a}
-  .window .evo-cell::after{content:'›';position:absolute;left:100%;top:50%;width:20px;transform:translateY(-54%);text-align:center;color:#8a5a2c;font:800 20px/1 Nunito,sans-serif;pointer-events:none}
+  .window .evo-cell.hand::before{content:'';position:absolute;inset:-3%;border-radius:50%;pointer-events:none;border:3px solid #35b8ab;background:rgba(53,184,171,.14)} .window .evo-cell.hand img{position:relative;transform:scale(.9)}
+
+  .window .evo-cell::after{content:'›';position:absolute;left:100%;top:50%;width:var(--evo-gap,22px);transform:translateY(-54%);text-align:center;color:#8a5a2c;font:800 20px/1 Nunito,sans-serif;pointer-events:none}
   .window .evo-cell.row-end::after,.window .evo-cell:last-child::after{content:none}
   .window .album-hint{font-size:16px;margin:12px 0 0;color:#805432}
   .window .audio-rows{width:100%;display:grid;gap:8px}
@@ -273,7 +278,7 @@
     <div class="settings-links"><button class="secondary" id="albumBtn"><span data-i18n="settings.album">Album</span> <b id="albumCnt">0/10</b></button><button class="secondary" id="restartBtn" data-i18n="settings.restart">Start over</button></div></div></div></article></div>
   <div class="modal" id="evo"><article class="window evo" role="dialog" aria-modal="true" aria-labelledby="evoTitle"><div class="shell">
     <header class="heading"><img class="heading-art" src="assets/ui_win/header.png" alt=""><h2 class="title" id="evoTitle" data-i18n="evo.title">Merge order</h2></header>
-    <div class="surface"><div class="evo-scroll" id="evoScroll"><div class="evo-grid" id="evoGrid"></div></div><p class="caption" data-i18n="evo.hint">Two of a kind merge into the next one</p>
+    <div class="surface"><div class="evo-scroll" id="evoScroll"><div class="evo-grid" id="evoGrid"></div></div><div class="evo-dots" id="evoDots" hidden></div><p class="caption" data-i18n="evo.hint">Two of a kind merge into the next one</p>
       <button class="primary" id="closeEvo"><span data-i18n="evo.ok">Got it</span></button></div></div></article></div>
   <div class="modal" id="album"><article class="window album" role="dialog" aria-modal="true" aria-labelledby="albumTitle"><div class="shell">
     <header class="heading"><img class="heading-art" src="assets/ui_win/header.png" alt=""><h2 class="title" id="albumTitle" data-i18n="album.title">Frog Album</h2></header>
@@ -684,6 +689,22 @@ for(let i=1;i<=L.length;i++) imgList['frog'+i] = 'assets/frog_'+String(i).padSta
 for(let i=1;i<=L.length;i++) imgList['shiny'+i] = 'assets/frog_'+String(i).padStart(2,'0')+'_shiny.png';
 function loadImages(){ return Promise.all(Object.entries(imgList).map(([k,src])=>new Promise(res=>{ const im=new Image(); im.onload=()=>{IMG[k]=im;res();}; im.onerror=()=>res(); im.src=src; }))); }
 
+const ICON_S={}, ICON_O={};
+
+function calcIconScales(){ try{ const S=64, c=document.createElement('canvas'); c.width=c.height=S; const x=c.getContext('2d',{willReadFrequently:true}), W=[], B=[], C=[];
+  for(let n=1;n<=L.length;n++){ const im=IMG['frog'+n]; if(!im){ W.push(0); B.push(1); C.push([.5,.5]); continue; } x.clearRect(0,0,S,S); x.drawImage(im,0,0,S,S);
+    const d=x.getImageData(0,0,S,S).data; let w=0,a=0,sx=0,sy=0,x0=S,x1=-1,y0=S,y1=-1;
+    for(let i=0;i<S*S;i++){ const al=d[i*4+3]/255; if(al<0.16) continue; const r=d[i*4]/255,g=d[i*4+1]/255,bl=d[i*4+2]/255, mx=Math.max(r,g,bl), mn=Math.min(r,g,bl), lum=0.299*r+0.587*g+0.114*bl, sat=mx?(mx-mn)/mx:0;
+      const ink=0.7+0.3*(0.5*sat+0.5*(1-lum)), px=i%S, py=(i/S)|0; w+=al*ink; a+=al; sx+=al*px; sy+=al*py; if(px<x0)x0=px; if(px>x1)x1=px; if(py<y0)y0=py; if(py>y1)y1=py; }
+    W.push(w/(S*S)); B.push(x1<0?1:Math.max(x1-x0+1,y1-y0+1)/S); C.push(a?[(sx/a+.5)/S,(sy/a+.5)/S]:[.5,.5]); }
+  const v=W.filter(q=>q>0).sort((p,q)=>p-q), m=v[v.length>>1]||0.5;
+  for(let n=1;n<=L.length;n++){ const w=W[n-1], k=w?Math.max(0.86,Math.min(1.32,Math.sqrt(m/w),1.16/B[n-1])):1; ICON_S[n]=k;
+    ICON_O[n]=[Math.max(-7,Math.min(7,(0.5-C[n-1][0])*100*k)),Math.max(-7,Math.min(7,(0.5-C[n-1][1])*100*k))]; } }catch(e){} }
+function iconS(n){ return ICON_S[n]||1; }
+function iconCss(n){ const k=iconS(n), o=ICON_O[n]||[0,0]; return `scale:${k.toFixed(3)};translate:${o[0].toFixed(1)}% ${o[1].toFixed(1)}%`; }
+function iconStyle(n){ return ` style="${iconCss(n)}"`; }
+function setIcon(el,n){ const k=iconS(n), o=ICON_O[n]||[0,0]; el.style.scale=k.toFixed(3); el.style.translate=`${o[0].toFixed(1)}% ${o[1].toFixed(1)}%`; }
+
 let bodies=[], parts=[], popups=[], shakeFx=0;
 let score=0, best=store.get(KEYS.best,0), coins=store.get(KEYS.coins,0);
 let charges = Object.assign(Object.fromEntries(Object.entries(CONFIG.boosts).map(([k,v])=>[k,v.start])), store.get(KEYS.charges,{}));
@@ -704,7 +725,7 @@ function premiumBorn(lvl,x,y){
 let pendingDisc=0;
 function fillDiscover(){ if(!lastDisc) return; const nm=frogName(lastDisc); document.getElementById('discName').textContent=nm; document.getElementById('discCap').textContent=gfT('discover.added',null,I18N.gender(nm)); }
 function discover(n){ if(gameOver){ return; } const other=[...document.querySelectorAll('.modal.show')].some(m=>m.id!=='discover'); if(other){ later(0.5,()=>discover(n)); return; } if(pendingDisc===n) pendingDisc=0;
-  const im=document.getElementById('discImg'); im.src=imgList['frog'+n]; im.classList.toggle('mint',n===11);
+  const im=document.getElementById('discImg'); im.src=imgList['frog'+n]; setIcon(im,n); im.classList.toggle('mint',n===11);
   lastDisc=n; fillDiscover(); showWin('discover'); confettiBurst('discover',true); }
 function premiumFx(x,y,lvl){
   const P=CONFIG.premium, r=L[lvl].r, cols=['#fff6b0','#ffd23a','#7fffd4','#ff8fd0','#9fd0ff','#ffffff'];
@@ -984,7 +1005,7 @@ function restoreGame(){ if(NO_SAVE) return false; const s=store.get(SAVE_KEY,nul
 
 let resumeScore=null;
 function fillResume(){ if(resumeScore==null) return; document.getElementById('resumeText').textContent=gfT('resume.text',{score:resumeScore.toLocaleString(I18N.locale)});
-  document.getElementById('resumeImg').src=imgList['frog'+(Math.min(L.length-1,topGame)+1)]; }
+  { const ri=document.getElementById('resumeImg'), rn=Math.min(L.length-1,topGame)+1; ri.src=imgList['frog'+rn]; setIcon(ri,rn); } }
 function askResume(){ resumeScore=score; fillResume(); showWin('resumeWin'); }
 document.getElementById('resumeYes').onclick=()=>{ sound.ensure(); resumeScore=null; hideWin('resumeWin'); };
 document.getElementById('resumeNew').onclick=()=>{ sound.ensure(); resumeScore=null; hideWin('resumeWin'); if(score>best){ best=score; store.set(KEYS.best,best); } reset(); };
@@ -1945,7 +1966,7 @@ async function drawShareCard(fmt){
   const fr=await shareImg(imgList['frog'+(d.lvl+1)]);
 
   const L={story:[0.78*W,0.5,0.31,0.5,0.075,0.605,0.68,0.725,0.785,0.93],square:[0.40*H,0.5,0.28,0.5,0.085,0.545,0.69,0.77,0.855,0.95],wide:[0.84*H,0.27,0.5,0.71,0.2,0.4,0.58,0.72,0.84,0.94]}[fmt];
-  const U=Math.min(W,H)/1080, fs=L[0], fx=W*L[1], fy=H*L[2], tx=W*L[3];
+  const U=Math.min(W,H)/1080, fs=L[0]*Math.min(1.08,iconS(d.lvl+1)), fx=W*L[1], fy=H*L[2], tx=W*L[3];
   if(fr){ c.save(); c.shadowColor='rgba(0,0,0,.45)'; c.shadowBlur=30*U; c.shadowOffsetY=14*U; c.drawImage(fr,fx-fs/2,fy-fs/2,fs,fs); c.restore(); }
   c.textAlign='center'; c.textBaseline='alphabetic'; c.lineJoin='round';
   const text=(s,x,y,size,col)=>{ c.font='700 '+Math.round(size*U)+'px Fredoka,Nunito,sans-serif'; c.lineWidth=Math.round(size*U*0.14); c.strokeStyle='rgba(60,30,10,.85)'; c.strokeText(s,x,y); c.fillStyle=col; c.fillText(s,x,y); };
@@ -1971,13 +1992,13 @@ function setGT(id,txt){ const el=document.getElementById(id); el.dataset.text=tx
 let lastGoalIcon='';
 
 function updateNextIcon(){ const coming=(spawnT<=0||jokerHeld), lv=coming?heldLevel:nextLevel, sh=coming?heldShiny:nextShiny;
-  const ni=document.getElementById('nextImg'), want=sh&&lv<CONFIG.shiny.maxLevel&&imgList['shiny'+(lv+1)]?imgList['shiny'+(lv+1)]:imgList['frog'+(lv+1)]; if(ni.dataset.src!==want){ ni.src=want; ni.dataset.src=want; }
+  const ni=document.getElementById('nextImg'), want=sh&&lv<CONFIG.shiny.maxLevel&&imgList['shiny'+(lv+1)]?imgList['shiny'+(lv+1)]:imgList['frog'+(lv+1)]; if(ni.dataset.src!==want){ ni.src=want; ni.dataset.src=want; setIcon(ni,lv+1); }
   document.getElementById('nextBox').classList.toggle('shiny',!!sh); }
 function updateHud(){
   updateNextIcon();
   document.getElementById('scoreVal').textContent=score; document.getElementById('bestVal').textContent=Math.max(best,score);
   document.getElementById('coinVal').textContent=shownCoins.toLocaleString(I18N.locale);
-  if(!goalView) goalSync(); const g=goalView; const gi=document.getElementById('goalIcon'), gsrc=imgList['frog'+g.lvl]; if(gsrc!==lastGoalIcon){ gi.src=gsrc; if(lastGoalIcon){ gi.classList.remove('swap'); void gi.offsetWidth; gi.classList.add('swap'); } lastGoalIcon=gsrc; } gi.title=frogName(g.lvl);
+  if(!goalView) goalSync(); const g=goalView; const gi=document.getElementById('goalIcon'), gsrc=imgList['frog'+g.lvl]; if(gsrc!==lastGoalIcon){ gi.src=gsrc; setIcon(gi,g.lvl); if(lastGoalIcon){ gi.classList.remove('swap'); void gi.offsetWidth; gi.classList.add('swap'); } lastGoalIcon=gsrc; } gi.title=frogName(g.lvl);
   document.getElementById('goalTxt').textContent=g.done+'/'+g.n;
   document.querySelectorAll('.boost[data-b]').forEach(el=>{
     const k=el.dataset.b, n=boostUsable(k), badge=el.querySelector('.badge');
@@ -2006,11 +2027,11 @@ function setAlbumNew(on){ document.getElementById('settingsBtn').classList.remov
 let albumFresh=[];
 function renderAlbum(){ const P=CONFIG.premium.from, g=document.getElementById('albumGrid'); let h='';
   for(let i=P;i<L.length;i++){ const n=i+1, f=album.includes(n);
-    h+=`<button class="album-cell ${f?'found':'locked'}${albumFresh.includes(n)?' fresh':''}" data-frog="${n}" ${f?'':'disabled'} aria-label="${f?frogName(n):gfT('album.locked')}"><img src="${imgList['frog'+n]}" alt=""><span>${f?frogName(n):'?'}</span></button>`; }
+    h+=`<button class="album-cell ${f?'found':'locked'}${albumFresh.includes(n)?' fresh':''}" data-frog="${n}" ${f?'':'disabled'} aria-label="${f?frogName(n):gfT('album.locked')}"><img src="${imgList['frog'+n]}"${iconStyle(n)} alt=""><span>${f?frogName(n):'?'}</span></button>`; }
   g.innerHTML=h; const tot=L.length-P; document.getElementById('albumCnt').textContent=album.length+'/'+tot; document.getElementById('albumCount').textContent=gfT('album.found',{n:album.length,total:tot});
   g.querySelectorAll('.album-cell.found').forEach(c=>c.onclick=()=>openDetail(+c.dataset.frog)); }
 function albumHint(){}
-function openDetail(n){ const im=document.getElementById('detailImg'); im.src=imgList['frog'+n]; im.classList.toggle('mint',n===11); lastDetail=n; document.getElementById('detailName').textContent=frogName(n); hideWin('album'); showWin('detail'); }
+function openDetail(n){ const im=document.getElementById('detailImg'); im.src=imgList['frog'+n]; setIcon(im,n); im.classList.toggle('mint',n===11); lastDetail=n; document.getElementById('detailName').textContent=frogName(n); hideWin('album'); showWin('detail'); }
 
 const CONF_COLORS=['#ff5c6a','#ffb020','#ffe14a','#6fd84a','#3fa7ff','#b56bff','#ff8ad8','#fff6d6'];
 function confettiBurst(id,strong){
@@ -2033,11 +2054,28 @@ function openAlbum(){ albumFresh=store.get('gf.albumNew',false)?album.slice(-1):
 document.getElementById('albumBtn').onclick=openAlbum;
 document.getElementById('closeAlbum').onclick=()=>hideWin('album');
 
-function renderEvo(count){ const N=Math.min(L.length,count||L.length), goalL=(goal.cur&&goal.cur.lvl||0)-1, known=Math.max(maxLvlEver,topGame+1,CONFIG.startKnown);
-  const sc=document.getElementById('evoScroll'), cols=Math.max(1,parseInt(getComputedStyle(sc).getPropertyValue('--evo-cols'))||5); let h='';
-  for(let i=0;i<N;i++){ const seen=i+1<=known||i===heldLevel||i===goalL;
-    h+=`<div class="evo-cell${seen?'':' unseen'}${i===heldLevel&&!jokerHeld?' hand':''}${i===goalL?' goal':''}${(i+1)%cols===0?' row-end':''}" data-level="${i+1}"${seen?` title="${frogName(i+1)}"`:''}><img src="${imgList['frog'+(i+1)]}" alt=""></div>`; }
-  document.getElementById('evoGrid').innerHTML=h; sc.scrollTop=0; }
+const EVO_PAGE=10; let evoPage=0, evoPages=1;
+function renderEvo(count,pg){ const N=Math.min(L.length,count||L.length), goalL=(goal.cur&&goal.cur.lvl||0)-1, known=Math.max(maxLvlEver,topGame+1,CONFIG.startKnown);
+  const sc=document.getElementById('evoScroll'), cols=Math.max(1,parseInt(getComputedStyle(sc).getPropertyValue('--evo-cols'))||3); let h='';
+  evoPages=Math.ceil(N/EVO_PAGE);
+  for(let p=0;p<evoPages;p++){ h+='<div class="evo-page">';
+    for(let i=p*EVO_PAGE;i<Math.min(N,(p+1)*EVO_PAGE);i++){ const seen=i+1<=known||i===heldLevel||i===goalL, k=i-p*EVO_PAGE;
+      h+=`<div class="evo-cell${seen?'':' unseen'}${i===heldLevel&&!jokerHeld?' hand':''}${i===goalL?' goal':''}${(k+1)%cols===0?' row-end':''}" data-level="${i+1}"${seen?` title="${frogName(i+1)}"`:''}><img src="${imgList['frog'+(i+1)]}"${iconStyle(i+1)} alt=""></div>`; }
+    h+='</div>'; }
+  document.getElementById('evoGrid').innerHTML=h;
+  const dots=document.getElementById('evoDots'); dots.hidden=evoPages<2;
+  dots.innerHTML=evoPages<2?'':Array.from({length:evoPages},(_,p)=>`<button type="button" data-p="${p}" aria-label="${p+1}/${evoPages}"></button>`).join('');
+  evoGo(pg!=null?pg:(heldLevel>=0&&heldLevel<N&&!jokerHeld?Math.floor(heldLevel/EVO_PAGE):0),true); }
+function evoGo(p,instant){ evoPage=Math.max(0,Math.min(evoPages-1,p)); const g=document.getElementById('evoGrid');
+  if(instant){ g.style.transition='none'; void g.offsetWidth; } g.style.transform=`translateX(${-100*evoPage}%)`; if(instant){ void g.offsetWidth; g.style.transition=''; }
+  g.querySelectorAll('.evo-page').forEach((e,i)=>{ e.classList.toggle('cur',i===evoPage); e.setAttribute('aria-hidden',String(i!==evoPage)); });
+  document.querySelectorAll('#evoDots button').forEach((b,i)=>{ b.classList.toggle('on',i===evoPage); b.setAttribute('aria-current',String(i===evoPage)); }); }
+document.getElementById('evoDots').onclick=e=>{ const b=e.target.closest('button'); if(b) evoGo(+b.dataset.p); };
+{ const sc=document.getElementById('evoScroll'); let x0=null, y0=0;
+  sc.addEventListener('pointerdown',e=>{ x0=e.clientX; y0=e.clientY; });
+  sc.addEventListener('pointerup',e=>{ if(x0==null) return; const dx=e.clientX-x0, dy=e.clientY-y0; x0=null; if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.3) evoGo(evoPage+(dx<0?1:-1)); });
+  sc.addEventListener('pointercancel',()=>{ x0=null; }); }
+addEventListener('keydown',e=>{ if(!document.getElementById('evo').classList.contains('show')) return; if(e.key==='ArrowRight'){ e.preventDefault(); evoGo(evoPage+1); } else if(e.key==='ArrowLeft'){ e.preventDefault(); evoGo(evoPage-1); } });
 function openEvo(){ if([...document.querySelectorAll('.modal.show')].some(m=>m.id!=='evo')) return; sound.ensure(); renderEvo(); showWin('evo'); }
 document.getElementById('evoBtn').onclick=openEvo;
 document.getElementById('evoBtn').onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); e.stopPropagation(); openEvo(); } };
@@ -2100,7 +2138,7 @@ window.GF = !DEV ? {version:CONFIG.version} : {version:CONFIG.version,CONFIG,get
 
 resize(); updateHud();
 const fontReady=Promise.race([document.fonts?Promise.all([document.fonts.load('700 40px Fredoka'),document.fonts.load('800 30px Nunito'),document.fonts.load('750 20px Nunito')]):Promise.resolve(),new Promise(r=>setTimeout(r,1500))]).catch(()=>{});
-Promise.all([loadImages(),fontReady]).then(()=>{ document.getElementById('loading').remove(); resize(); reset(); const resumed=restoreGame(); booted=true; if(resumed&&!QS.has('noresume')) askResume(); requestAnimationFrame(loop); });
+Promise.all([loadImages(),fontReady]).then(()=>{ calcIconScales(); document.getElementById('loading').remove(); resize(); reset(); const resumed=restoreGame(); booted=true; if(resumed&&!QS.has('noresume')) askResume(); requestAnimationFrame(loop); });
 </script>
 <script>
 /* Optical centering of HUD counters (design system: "Counter in a plate").
