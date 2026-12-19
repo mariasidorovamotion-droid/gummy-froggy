@@ -471,7 +471,8 @@ const CONFIG = {
   ],
   topMergeCoins: 500,
   premium: { from: 12, glow: 0.55, glowPulse: 0.25, sparkleRate: 2.2, fxStars: 22, fxRays: 46 },
-  coinFly: { max: 12, minShow: 5, stagger: 0.07, pop: 0.5, fly: 0.72, spinFps: 6, size: 0.15, frames: 8, spinMode: 'smooth', spinTurns: 0.85, faceFrame: 0, edge: 0.11, spray: 0.5, endScale: 0.5, glow: 0.35, popGlow: 0.75,
+
+  coinFly: { max: 12, minShow: 5, stagger: 0.07, pop: 0.5, fly: 0.72, spinFps: 30, size: 0.15, frames: 36, spinMode: 'frames', spinTurns: 0.85, faceFrame: 0, edge: 0.11, spray: 0.5, endScale: 0.5, glow: 0.35, popGlow: 0.75,
     burst: { life: 0.45, rays: 10, size: 0.30, rayWidth: 0.04, rayAlpha: 0.6, ringWidth: 0.006 }, shadow: 0.55 },
 
   water: { painted: true, baseFade: 0.15, lightAlpha: 0.23, rippleAlpha: 0.34, reflAlpha: 1.0, reflLine: 0.66, reflContour: true, reflSquash: 0.63, reflLen: 0.19, reflPeak: 0.62, reflTintRGB: [6,64,76], reflTintK: 0.45, foamPainted: false, waveBand: 0.006, waveAmp: [0.002, 0.007], waveLen: 0.05, waveSpeed: 1, baseWave: 0.6,
@@ -756,7 +757,7 @@ document.addEventListener('visibilitychange',()=>{ if(!sound.ctx) return; if(doc
 const IMG = {};
 const imgList = { bush_rocks_left:'assets/bg2/bushes/rocks_left.png', bush_rocks_right:'assets/bg2/bushes/rocks_right.png', bush_fern:'assets/bg2/bushes/fern.png', bush_reeds_left:'assets/bg2/bushes/reeds_left.png', bush_reeds_right:'assets/bg2/bushes/reeds_right.png', bush_lotus_pair:'assets/bg2/bushes/lotus_pair.png',
   pond01:'assets/bg2/01_distant_pond.jpg', pond02:'assets/bg2/02_shore.png', pond03:'assets/bg2/03_canopy_left.png', pond04:'assets/bg2/04_canopy_right.png',
-  pond05:'assets/bg2/05_vine_left.png', pond06:'assets/bg2/06_vine_right.png', pond07:'assets/bg2/07_foreground_frame.png', pond08:'assets/bg2/08_lily_pad.png', jokerImg:'assets/ui_coin_medal.png', bg:'assets/bg.jpg', jar:'assets/glass_outline_screen.png', glassReflections:'assets/glass_reflections_screen.png', coin:'assets/coin_spin.png', water01:'assets/water/01_water_color.jpg', water02:'assets/water/02_light_reflections.jpg', water04:'assets/water/04_soft_ripples.png', reflL:'assets/water/reflection_bushes_left.png', reflR:'assets/water/reflection_bushes_right.png' };
+  pond05:'assets/bg2/05_vine_left.png', pond06:'assets/bg2/06_vine_right.png', pond07:'assets/bg2/07_foreground_frame.png', pond08:'assets/bg2/08_lily_pad.png', jokerImg:'assets/ui_coin_medal.png', bg:'assets/bg.jpg', jar:'assets/glass_outline_screen.png', glassReflections:'assets/glass_reflections_screen.png', coin:'assets/coin_spin3d.png', water01:'assets/water/01_water_color.jpg', water02:'assets/water/02_light_reflections.jpg', water04:'assets/water/04_soft_ripples.png', reflL:'assets/water/reflection_bushes_left.png', reflR:'assets/water/reflection_bushes_right.png' };
 for(const [bug,parts] of Object.entries({firefly_gold:['body','wing'],firefly_mint:['body','wing']}))
   for(const pt of parts) imgList['ins_'+bug+'_'+pt]='assets/insects/'+bug+'_'+pt+'.png';
 for(let i=1;i<=L.length;i++) imgList['frog'+i] = 'assets/frog_'+String(i).padStart(2,'0')+'.png';
@@ -1396,7 +1397,7 @@ function spawnCoins(from,total){
   const ord=flyCoins.length;
   for(let i=0;i<n;i++){ const a=(i/n)*Math.PI*2+(Math.random()-0.5)*0.6-Math.PI/2, sp=view.s*C.spray*(0.6+Math.random()*0.5);
     flyCoins.push({x:from.x,y:from.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-view.s*0.15,t:0,phase:'pop', ph0:Math.random()*Math.PI*2,
-      pop:C.pop+i*C.stagger, f:Math.random()*8, v:Math.max(0,base+(rest-->0?1:0)), u:0, dur:C.fly*(0.9+Math.random()*0.2), sx:0,sy:0,cx:0,cy:0, trail:[]}); }
+      pop:C.pop+i*C.stagger, f:Math.random()*C.frames, v:Math.max(0,base+(rest-->0?1:0)), u:0, dur:C.fly*(0.9+Math.random()*0.2), sx:0,sy:0,cx:0,cy:0, trail:[]}); }
   coinLabels.push({x:from.x,y:from.y,t:0,text:'+'+total});
   coinBursts.push({x:from.x,y:from.y,t:0,rot:Math.random()*Math.PI});
 }
