@@ -20,3 +20,5 @@ v0.41.0 (2026-12-18): звук «win» (серия из 3+ слияний) со�
 
 UI-звуки (assets/sfx/ui_click.mp3, ui_open.mp3, ui_newfrog.mp3), 2026-12-18, собрала Claude:
 - Сгенерированы ElevenLabs Sound Effects v3 на платном аккаунте Совы (коммерческое использование разрешено условиями ElevenLabs для платных планов). Исходники: 40_SFX/UI_звуки_ElevenLabs/. Обработка: обрезка, затухание, громкость, моно 96 кбит/с.
+
+boost_*_A.mp3, boost_*_B.mp3 — ElevenLabs Sound Effects v3, generated 2026-12-19 in the owner's paid ElevenLabs account (commercial use per the account plan).
