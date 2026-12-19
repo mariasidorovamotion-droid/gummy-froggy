@@ -162,15 +162,15 @@
   .window .album-cell.locked{cursor:default} .window .album-cell.locked img{filter:brightness(0);opacity:.16}
   .window .album-cell.fresh{box-shadow:inset 0 0 0 2px #85ae42}
 
-  .window .evo-scroll{width:100%;overflow:hidden;margin-bottom:14px;touch-action:pan-y;--evo-cell:84px;--evo-row-gap:12px;--evo-cols:3;--evo-gap:22px}
+  .window .evo-scroll{width:100%;overflow:hidden;margin-bottom:14px;touch-action:pan-y;--evo-row-gap:16px;--evo-cols:3;--evo-gap:20px}
   .window .evo-grid{display:flex;width:100%;transition:transform .35s cubic-bezier(.3,.9,.3,1)}
-  .window .evo-page{flex:0 0 100%;display:grid;grid-template-columns:repeat(var(--evo-cols),var(--evo-cell));justify-content:center;align-content:start;column-gap:var(--evo-gap);row-gap:var(--evo-row-gap);padding:4px 0}
+  .window .evo-page{flex:0 0 100%;display:grid;grid-template-columns:repeat(var(--evo-cols),calc((100% - (var(--evo-cols) - 1) * var(--evo-gap)) / var(--evo-cols)));grid-template-columns:repeat(var(--evo-cols),round(down,calc((100% - (var(--evo-cols) - 1) * var(--evo-gap)) / var(--evo-cols)),1px));justify-content:center;align-content:start;column-gap:var(--evo-gap);row-gap:var(--evo-row-gap);padding:4px 0}
   .window .evo-page .evo-cell:nth-child(3n+1):last-child{grid-column:2}
   .window .evo-dots{display:flex;justify-content:center;gap:2px;margin:-6px 0 16px;min-height:24px} .window .evo-dots[hidden]{display:none}
   .window .evo-dots button{width:30px;height:24px;border:0;padding:0;background:none;cursor:pointer;display:grid;place-items:center} .window .evo-dots button::before{content:'';width:12px;height:12px;border-radius:6px;background:#d6bf98;transition:width .2s,background .2s} .window .evo-dots button.on::before{width:26px;background:#8a5a2c}
   .window.evo .caption{text-align:center;margin:0 0 4px}
 
-  .window .evo-cell{position:relative;width:var(--evo-cell);aspect-ratio:1;display:grid;place-items:center} .window .evo-cell img{width:86%;aspect-ratio:1;object-fit:contain;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+  .window .evo-cell{position:relative;width:100%;aspect-ratio:1;display:grid;place-items:center} .window .evo-cell img{width:100%;aspect-ratio:1;object-fit:contain;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
   .window .evo-cell.unseen img{filter:brightness(0);opacity:.2}
   .window .evo-cell.hand::before{content:'';position:absolute;inset:-3%;border-radius:50%;pointer-events:none;border:3px solid #35b8ab;background:rgba(53,184,171,.14)} .window .evo-cell.hand img{position:relative;transform:scale(.9)}
 
@@ -745,6 +745,14 @@ function calcIconScales(){ try{ const S=64, c=document.createElement('canvas'); 
   const v=W.filter(q=>q>0).sort((p,q)=>p-q), m=v[v.length>>1]||0.5;
   for(let n=1;n<=L.length;n++){ const w=W[n-1], k=w?Math.max(0.86,Math.min(1.32,Math.sqrt(m/w),1.16/B[n-1])):1; ICON_S[n]=k;
     ICON_O[n]=[Math.max(-7,Math.min(7,(0.5-C[n-1][0])*100*k)),Math.max(-7,Math.min(7,(0.5-C[n-1][1])*100*k))]; } }catch(e){} }
+
+const EVO_K={};
+function calcEvoScales(){ try{ const S=64, c=document.createElement('canvas'); c.width=c.height=S; const x=c.getContext('2d',{willReadFrequently:true});
+  for(let n=1;n<=L.length;n++){ const im=IMG['frog'+n]; if(!im) continue; x.clearRect(0,0,S,S); x.drawImage(im,0,0,S,S); const d=x.getImageData(0,0,S,S).data; let w=0,x0=S,x1=-1,y0=S,y1=-1;
+    for(let i=0;i<S*S;i++){ const al=d[i*4+3]/255; if(al<0.16) continue; const r=d[i*4]/255,g=d[i*4+1]/255,bl=d[i*4+2]/255, mx=Math.max(r,g,bl), mn=Math.min(r,g,bl), lum=0.299*r+0.587*g+0.114*bl, sat=mx?(mx-mn)/mx:0, px=i%S, py=(i/S)|0;
+      w+=al*(0.85+0.15*(0.5*sat+0.5*(1-lum))); if(px<x0)x0=px; if(px>x1)x1=px; if(py<y0)y0=py; if(py>y1)y1=py; }
+    if(x1<0) continue; const bw=(x1-x0+1)/S, bh=(y1-y0+1)/S, P=Math.pow(Math.sqrt(w/(S*S)),0.75)*Math.pow(Math.sqrt(bw*bh),0.25); EVO_K[n]=Math.min(0.92/bw,1.02/bh,0.62/P); } }catch(e){} }
+function evoIconStyle(n){ const k=EVO_K[n]||0.8, o=ICON_O[n]||[0,0], q=k/(ICON_S[n]||1); return ` style="scale:${k.toFixed(3)};translate:${(o[0]*q).toFixed(1)}% ${(o[1]*q).toFixed(1)}%"`; }
 function iconS(n){ return ICON_S[n]||1; }
 function iconCss(n){ const k=iconS(n), o=ICON_O[n]||[0,0]; return `scale:${k.toFixed(3)};translate:${o[0].toFixed(1)}% ${o[1].toFixed(1)}%`; }
 function iconStyle(n){ return ` style="${iconCss(n)}"`; }
@@ -2129,13 +2137,13 @@ function openAlbum(){ albumFresh=store.get('gf.albumNew',false)?album.slice(-1):
 document.getElementById('albumBtn').onclick=openAlbum;
 document.getElementById('closeAlbum').onclick=()=>hideWin('album');
 
-const EVO_PAGE=12; let evoPage=0, evoPages=1;
+const EVO_PAGE=9; let evoPage=0, evoPages=1;
 function renderEvo(count,pg){ const N=Math.min(L.length,count||L.length), goalL=(goal.cur&&goal.cur.lvl||0)-1, known=Math.max(maxLvlEver,topGame+1,CONFIG.startKnown);
   const sc=document.getElementById('evoScroll'), cols=Math.max(1,parseInt(getComputedStyle(sc).getPropertyValue('--evo-cols'))||3); let h='';
   evoPages=Math.ceil(N/EVO_PAGE);
   for(let p=0;p<evoPages;p++){ h+='<div class="evo-page">';
     for(let i=p*EVO_PAGE;i<Math.min(N,(p+1)*EVO_PAGE);i++){ const seen=i+1<=known||i===heldLevel||i===goalL, k=i-p*EVO_PAGE;
-      h+=`<div class="evo-cell${seen?'':' unseen'}${i===heldLevel&&!jokerHeld?' hand':''}${i===goalL?' goal':''}${(k+1)%cols===0?' row-end':''}" data-level="${i+1}"${seen?` title="${frogName(i+1)}"`:''}><img src="${imgList['frog'+(i+1)]}"${iconStyle(i+1)} alt=""></div>`; }
+      h+=`<div class="evo-cell${seen?'':' unseen'}${i===heldLevel&&!jokerHeld?' hand':''}${i===goalL?' goal':''}${(k+1)%cols===0?' row-end':''}" data-level="${i+1}"${seen?` title="${frogName(i+1)}"`:''}><img src="${imgList['frog'+(i+1)]}"${evoIconStyle(i+1)} alt=""></div>`; }
     h+='</div>'; }
   document.getElementById('evoGrid').innerHTML=h;
   const dots=document.getElementById('evoDots'); dots.hidden=evoPages<2;
@@ -2213,7 +2221,7 @@ window.GF = !DEV ? {version:CONFIG.version} : {version:CONFIG.version,CONFIG,get
 
 resize(); updateHud();
 const fontReady=Promise.race([document.fonts?Promise.all([document.fonts.load('700 40px Fredoka'),document.fonts.load('800 30px Nunito'),document.fonts.load('750 20px Nunito')]):Promise.resolve(),new Promise(r=>setTimeout(r,1500))]).catch(()=>{});
-Promise.all([loadImages(),fontReady]).then(()=>{ calcIconScales(); document.getElementById('loading').remove(); resize(); reset(); const resumed=restoreGame(); booted=true; if(resumed&&!QS.has('noresume')) askResume(); requestAnimationFrame(loop); });
+Promise.all([loadImages(),fontReady]).then(()=>{ calcIconScales(); calcEvoScales(); document.getElementById('loading').remove(); resize(); reset(); const resumed=restoreGame(); booted=true; if(resumed&&!QS.has('noresume')) askResume(); requestAnimationFrame(loop); });
 </script>
 <script>
 /* Optical centering of HUD counters (design system: "Counter in a plate").
