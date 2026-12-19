@@ -641,7 +641,7 @@ const sound = {
   land(speed){ const v=Math.min(0.09,speed*0.05); if(v>0.015) this.voice(180+Math.random()*30,120,0.12,v,{lp:700,attack:0.005}); },
   samples:{}, sampleEls:{},
   loadSamples(){
-    for(const k of ['ui_click','ui_open','ui_newfrog']){ const url='assets/sfx/'+k+'.mp3', el=new Audio(url); el.preload='auto'; this.sampleEls[k]=el;
+    for(const k of ['ui_click','ui_open','ui_newfrog','magnet_pling','magnet_rattle_1','magnet_rattle_2','magnet_rattle_3','magnet_rattle_4','magnet_rattle_5']){    const url='assets/sfx/'+k+'.mp3', el=new Audio(url); el.preload='auto'; this.sampleEls[k]=el;
       if(this.ctx) fetch(url).then(r=>r.arrayBuffer()).then(ab=>this.ctx.decodeAudioData(ab)).then(b=>{this.samples[k]=b;}).catch(()=>{}); }
 
     const V=/[?&]sfx=b/i.test(location.search)?'B':'A';
@@ -859,12 +859,12 @@ function goldMagnet(x,y,lvl){ const r=L[Math.min(lvl,L.length-1)].r; magnetStats
   fxs.push({k:'flash',x,y,r:r*2.6,t:0,life:0.5}); fxs.push({k:'gRays',x,y,r:r*4,t:0,life:1.3,rot:Math.random()*Math.PI});
   fxs.push({k:'shock',x,y,r:r*4.5,t:0,life:0.8,core:'#fff6c8',col:'#ffc21a'}); fxs.push({k:'shock',x,y,r:r*3,t:-0.15,life:0.8,core:'#ffffff',col:'#ffe07a'});
   for(let i=0;i<16;i++){ const a=i/16*Math.PI*2, d=r*(1.4+Math.random()*1.2); fxs.push({k:'star',x:x+Math.cos(a)*d,y:y+Math.sin(a)*d,t:-Math.random()*0.3,life:0.6+Math.random()*0.4,size:r*(0.18+Math.random()*0.12),rot:a,col:i%2?'#ffffff':'#ffd23a'}); }
-  shakeFx=Math.max(shakeFx,0.25); sound.boostSfx('magnet'); toast(gfT('toast.magnet')); later(CONFIG.goldMagnet.delay,()=>magnetStart()); }
+  shakeFx=Math.max(shakeFx,0.25); music.duckNow&&music.duckNow(); sound.sample('magnet_pling',1,0.6); toast(gfT('toast.magnet')); later(CONFIG.goldMagnet.delay,()=>magnetStart()); }
 function magnetPairs(){ const M=CONFIG.goldMagnet, by={}; for(const f of bodies){ if(f.dead||f.joker||f.doom||f.shiny||!(f instanceof Frog)) continue;    (by[f.level]=by[f.level]||[]).push(f); }
   const pairs=[]; for(const lv of Object.keys(by).map(Number).sort((p,q)=>p-q)){ const g=by[lv].slice();
     while(g.length>=2&&pairs.length<M.maxPairs){ const a=g.shift(); let bi=0, bd=1e9; g.forEach((f,i)=>{ const d=Math.hypot(f.x-a.x,f.y-a.y); if(d<bd){ bd=d; bi=i; } }); pairs.push([a,g.splice(bi,1)[0]]); } }
   return pairs; }
-function magnetStart(){ const pairs=magnetPairs(); if(!pairs.length){ magnet=null; return; } magnet={t:0,pairs}; magnetStats.pairs+=pairs.length;
+function magnetStart(){ const pairs=magnetPairs(); if(!pairs.length){ magnet=null; return; } magnet={t:0,pairs}; magnetStats.pairs+=pairs.length; sound.sample('magnet_rattle_'+Math.min(5,pairs.length),1,0.55);
   for(const [a,b] of pairs) fxs.push({k:'tether',a,b,t:0,life:CONFIG.goldMagnet.pull+0.2}); }
 function magnetTick(dt){ if(!magnet) return; magnet.t+=dt; const T=CONFIG.goldMagnet.pull, k=Math.min(1,dt*7);
   for(const pr of magnet.pairs){ const [a,b]=pr; if(pr.done||a.dead||b.dead){ pr.done=true; continue; }

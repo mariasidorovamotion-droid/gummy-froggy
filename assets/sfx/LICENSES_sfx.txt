@@ -22,3 +22,13 @@ UI-звуки (assets/sfx/ui_click.mp3, ui_open.mp3, ui_newfrog.mp3), 2026-12-18
 - Сгенерированы ElevenLabs Sound Effects v3 на платном аккаунте Совы (коммерческое использование разрешено условиями ElevenLabs для платных планов). Исходники: 40_SFX/UI_звуки_ElevenLabs/. Обработка: обрезка, затухание, громкость, моно 96 кбит/с.
 
 boost_*_A.mp3, boost_*_B.mp3 — ElevenLabs Sound Effects v3, generated 2026-12-19 in the owner's paid ElevenLabs account (commercial use per the account plan).
+Magnet candidate sounds — sources (all CC0 / public domain, commercial use OK, no attribution required)
+- gold_sack.wav — "Sack of Gold", OpenGameArt, CC0 — https://opengameart.org/sites/default/files/gold_sack.wav
+- coinsplash.ogg — "Coin Splash", OpenGameArt, CC0 — https://opengameart.org/sites/default/files/coinsplash.ogg
+- snd_purchase_0.wav — "Purchasing Sound Effect" (Spring Spring), OpenGameArt, CC0
+- coin.wav — "Plingy Coin", OpenGameArt, CC0
+- coin_0.ogg — "Gold Coin" (Aeva), OpenGameArt, CC0
+- coinsounds011015.ogg — "Coin Sounds", OpenGameArt, CC0 (not used yet)
+Candidates: C1 gold_sack; C2 purchase jingle; C3 splash + pling + gold coin; C4 gold_sack + pling. Loudness normalized to -16 LUFS.
+- magnet_rattle_1..5.mp3 — coin rattle cut from gold_sack.wav (0.86–1.66 s, CC0), random slices with slight pitch change and overlap → no audible loop; length grows with the number of pulled pairs (1–5).
+- magnet_pling_1..3.mp3 — ElevenLabs SFX v3 (our account), "bright magical golden pling".
