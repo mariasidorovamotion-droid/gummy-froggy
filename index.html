@@ -612,6 +612,7 @@ const audioLevels=Object.fromEntries(Object.entries(audioStart).map(([k,d])=>{
   const v=store.get('gf.volume.'+k,d); return [k,Number.isFinite(v)?Math.max(0,Math.min(100,v)):d];
 }));
 const BOOST_SFX=['joker','swirl','blast','target','honey','dice','magnet'];
+const BOOST_SFX_PICK={joker:'A',swirl:'A',blast:'A',target:'B'};
 const sound = {
   ctx:null, on: store.get(KEYS.sound,true), master:null, activeEls:new Set(),
   ensureCtx(){ if(!this.ctx){ try{ this.ctx=new (window.AudioContext||window.webkitAudioContext)();
@@ -643,7 +644,7 @@ const sound = {
       if(this.ctx) fetch(url).then(r=>r.arrayBuffer()).then(ab=>this.ctx.decodeAudioData(ab)).then(b=>{this.samples[k]=b;}).catch(()=>{}); }
 
     const V=/[?&]sfx=b/i.test(location.search)?'B':'A';
-    for(const k of BOOST_SFX){ const key='b_'+k, url='assets/sfx/boost_'+k+'_'+V+'.mp3', el=new Audio(url); el.preload='auto'; this.sampleEls[key]=el;
+    for(const k of BOOST_SFX){ const key='b_'+k, url='assets/sfx/boost_'+k+'_'+(V==='B'?'B':(BOOST_SFX_PICK[k]||'A'))+'.mp3', el=new Audio(url); el.preload='auto'; this.sampleEls[key]=el;
       if(this.ctx) fetch(url).then(r=>r.arrayBuffer()).then(ab=>this.ctx.decodeAudioData(ab)).then(b=>{this.samples[key]=b;}).catch(()=>{}); }
     for(let i=1;i<=10;i++){ const url='assets/sfx/merge_'+String(i).padStart(2,'0')+'.mp3';
       const el=new Audio(url); el.preload='auto'; this.sampleEls[i]=el;
