@@ -182,7 +182,8 @@
   .window .audio-row.single{grid-template-columns:minmax(0,1fr) auto} .window .audio-row.single .audio-controls{display:block} .window .audio-row.single label{line-height:1.15}
   .window .audio-row{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:8px}
   .window .audio-row label{font-size:20px;font-weight:800}
-  .window .audio-controls{display:grid;grid-template-columns:96px minmax(44px,1fr) 48px;align-items:center;gap:10px}
+  .window .audio-controls{display:grid;grid-template-columns:minmax(44px,1fr) 48px 98px;align-items:center;gap:10px}
+  .window .audio-controls input{order:1} .window .audio-controls output{order:2;text-align:right} .window .audio-controls .audio-switch{order:3}
 
   .window .audio-switch{position:relative;display:flex;align-items:center;justify-content:space-between;width:98px;height:50px;padding:3px 7px 3px 10px;border:2px solid #2f6402;border-radius:24px;background:linear-gradient(180deg,#d4ec4a 0%,#aed608 18%,#8abf07 45%,#5ea205 75%,#468b02 100%);box-shadow:0 3px 0 #245200,0 4px 7px #1d3d0d55,inset 0 2px 0 #f2ffb0cc,inset 0 -3px 4px #2f6a0266;color:#fffce3;text-shadow:0 1px 0 #476d05;font:800 14px Nunito,sans-serif;letter-spacing:.03em;overflow:hidden;cursor:pointer}
   .window .audio-switch::before{content:'';position:absolute;left:9px;right:9px;top:3px;height:10px;border-radius:9px;background:linear-gradient(#ffffff88,#ffffff00);pointer-events:none}
@@ -205,7 +206,7 @@
   .window .danger{font-size:20px;font-weight:800;color:#a83729;background:#fff3d9;border:2px solid #c98466;border-radius:16px;min-height:54px;margin-top:20px;padding:8px 28px;cursor:pointer}
   .window .danger + .primary{margin-top:20px}
   #albumBtn.newDot::after{width:12px;right:-16px;top:50%;margin-top:-6px}
-  @container (max-width:400px){.window .heading{width:64%;aspect-ratio:720/207;margin-bottom:-30px;transform:translateY(43px)}   .window .title{font-size:24px}.window .title.long{font-size:22px}.window .close{top:23px;border-radius:12px}.window .surface{padding-bottom:60px}.window .audio-controls{grid-template-columns:96px minmax(40px,1fr) 44px;gap:8px}}
+  @container (max-width:400px){.window .heading{width:64%;aspect-ratio:720/207;margin-bottom:-30px;transform:translateY(43px)}   .window .title{font-size:24px}.window .title.long{font-size:22px}.window .close{top:23px;border-radius:12px}.window .surface{padding-bottom:60px}.window .audio-controls{grid-template-columns:minmax(40px,1fr) 44px 98px;gap:8px}}
   @media(prefers-reduced-motion:reduce){.window{animation:none}}
 
   .modal canvas.confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0} .modal .window{z-index:1}
