@@ -1656,7 +1656,7 @@ const fx=document.getElementById('fx'), fctx=fx.getContext('2d');
 const stageEl=document.getElementById('stage');
 let view={s:300,ox:0,oy:0,dpr:1,vw:0,vh:0,left:0};
 
-const QUALITY={ high:{dpr:3,coins:12,trail:7,sparks:10,rays:true,fx:1,bgScale:3,bgFps:30,bgSkip:2}, medium:{dpr:2,coins:8,trail:4,sparks:6,rays:true,fx:0.6,bgScale:1.5,bgFps:20,bgSkip:3}, low:{dpr:1.5,coins:5,trail:0,sparks:3,rays:false,fx:0.35,bgScale:1,bgFps:12,bgSkip:4} }, QUALITY_ORDER=['auto','high','medium','low'];
+const QUALITY={ high:{dpr:3,coins:12,trail:7,sparks:10,rays:true,fx:1,bgScale:3,bgFps:30,bgSkip:2}, medium:{dpr:2,coins:8,trail:4,sparks:6,rays:true,fx:0.6,bgScale:1.5,bgFps:20,bgSkip:3}, low:{dpr:1.5,coins:5,trail:0,sparks:3,rays:false,fx:0.35,bgScale:1,bgFps:12,bgSkip:4,fpsCap:30} }, QUALITY_ORDER=['auto','high','medium','low'];
 let qualityPref=store.get('gf.quality','auto'); if(!QUALITY_ORDER.includes(qualityPref)) qualityPref='auto'; let qualityAuto='high', Q=QUALITY.high, qSlowT=0, qSlowN=0, qSlowWin=0;
 function qualityLevel(){ return qualityPref==='auto'?qualityAuto:qualityPref; }
 function applyQuality(){ const q=QUALITY[qualityLevel()]||QUALITY.high; const ch=q!==Q; Q=q; if(ch&&view.vw) resize(); }
@@ -2153,8 +2153,9 @@ function render(){
 }
 
 let last=performance.now(), acc=0, fpsT=0, fpsN=0, fps=0; const DEBUG=QS.has('debug');
-function loop(now){ qualityWatch((now-last)/1000); let dt=Math.min(0.05,(now-last)/1000); last=now; tick(dt); render(); renderCoins();
-  if(DEBUG){ fpsN++; fpsT+=dt; if(fpsT>0.5){ fps=Math.round(fpsN/fpsT); fpsN=0; fpsT=0; } document.getElementById('debug').textContent=`v${CONFIG.version} fps ${fps} bodies ${bodies.length} over line ${overTimer.toFixed(2)}`; }
+function loop(now){ if(Q.fpsCap&&now-last<1000/Q.fpsCap-4){ requestAnimationFrame(loop); return; }
+  qualityWatch((now-last)/1000); let dt=Math.min(0.05,(now-last)/1000); last=now; tick(dt); render(); renderCoins();
+  if(DEBUG){ fpsN++; fpsT+=dt; if(fpsT>0.5){ fps=Math.round(fpsN/fpsT); fpsN=0; fpsT=0; } document.getElementById('debug').textContent=`v${CONFIG.version} fps ${fps} bodies ${bodies.length} over line ${overTimer.toFixed(2)} q ${qualityPref}/${qualityLevel()} dpr ${view.dpr} ${cv.width}x${cv.height}`; }
   requestAnimationFrame(loop); }
 function tick(dt){
   time+=dt; if(boostDimT>0) boostDimT=Math.max(0,boostDimT-dt); if((evoWT-=dt)<=0){ evoWT=0.2; updateEvoWidget(); }
