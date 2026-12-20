@@ -75,7 +75,7 @@
   #evoBtn .evo-plate{position:relative} #evoBtn .evo-pair{position:absolute;left:0;right:0;top:5%;height:66%;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*.6);padding:0 calc(var(--u)*2.2);pointer-events:none}
   #evoBtn .evo-pair i{display:grid;place-items:center;width:calc(var(--u)*9.6);height:calc(var(--u)*9.6);flex:0 0 auto} #evoBtn .evo-pair i img,#evoStrip i img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 calc(var(--u)*.3) calc(var(--u)*.3) rgba(0,0,0,.35))}
   #evoBtn .evo-pair svg{width:calc(var(--u)*5.4);flex:0 0 auto;filter:drop-shadow(0 calc(var(--u)*.25) 0 rgba(60,30,8,.55))} #evoBtn.joker .evo-pair{opacity:.4}
-  #evoStrip{box-sizing:border-box;width:100%;margin-top:calc(var(--u)*.4);display:flex;align-items:center;justify-content:space-between;padding:calc(var(--u)*.8) calc(var(--u)*1.8);border-radius:calc(var(--u)*4.2);background:rgba(8,40,48,.62);box-shadow:inset 0 0 0 calc(var(--u)*.25) rgba(255,240,200,.25);pointer-events:none}
+  #evoStrip{box-sizing:border-box;width:100%;margin-top:calc(var(--u)*.4);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*.85);min-height:calc(var(--u)*7.2);padding:calc(var(--u)*.8) calc(var(--u)*1.8);border-radius:calc(var(--u)*4.2);background:rgba(8,40,48,.62);box-shadow:inset 0 0 0 calc(var(--u)*.25) rgba(255,240,200,.25);pointer-events:none}
   #evoStrip i{display:grid;place-items:center;width:calc(var(--u)*5.6);height:calc(var(--u)*5.6);flex:0 0 auto;border-radius:50%} #evoStrip i.cur{background:rgba(53,184,171,.22);box-shadow:0 0 0 calc(var(--u)*.45) #35b8ab}
   #evoLbl.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
   #evoLbl{display:block;width:100%;margin-top:calc(var(--u)*.6);text-align:center;font-size:calc(var(--u)*2.6);font-weight:600;line-height:1.12;color:#fff1d6;letter-spacing:.04em;text-wrap:balance;text-shadow:0 .1em 0 var(--wdE),0 0 .3em rgba(0,0,0,.6);pointer-events:none}
@@ -2074,7 +2074,7 @@ function renderAmbient(c,t){
 }
 function render(){
   const {s,ox,oy,dpr,vw,vh}=view; ctx.setTransform(dpr,0,0,dpr,0,0);
-  let shx=0,shy=0; if(shakeFx>0){ shx=(Math.random()-0.5)*shakeFx*s*0.05; shy=(Math.random()-0.5)*shakeFx*s*0.05; }
+  let shx=0,shy=0; if(shakeFx>0){ const A=shakeFx*s*0.02; shx=Math.sin(time*52)*A; shy=Math.cos(time*43+1)*A*0.8; }
 
   const live=CONFIG.ambient.on && !QS.has('noambient');
   if(IMG.pond01){ drawPond(ctx,vw,vh,live?time:0); bgRect={x:0,y:0,w:vw,h:vh}; }
@@ -2219,7 +2219,8 @@ function updateEvoWidget(){ const cur=heldLevel, lv=new Set([cur]); for(const b 
   const present=[...lv].sort((p,q)=>p-q), sig=cur+'|'+(jokerHeld?1:0)+'|'+present.join(); if(sig===evoSig) return; evoSig=sig;
   const nxt=Math.min(L.length-1,cur+1), a=document.getElementById('evoCur'), b=document.getElementById('evoNxt'); a.src=imgList['frog'+(cur+1)]; setIcon(a,cur+1); b.src=imgList['frog'+(nxt+1)]; setIcon(b,nxt+1);
   document.getElementById('evoBtn').classList.toggle('joker',jokerHeld); const i=present.indexOf(cur);
-  document.getElementById('evoStrip').innerHTML=[-2,-1,0,1,2].map(d=>{ const l=present[i+d]; return l==null?'<i></i>':`<i${d===0&&!jokerHeld?' class="cur"':''}><img src="${imgList['frog'+(l+1)]}"${iconStyle(l+1)} alt=""></i>`; }).join(''); }
+  const st0=Math.max(0,Math.min(i-2,present.length-5));
+  document.getElementById('evoStrip').innerHTML=present.slice(st0,st0+5).map(l=>{ return `<i${l===cur&&!jokerHeld?' class="cur"':''}><img src="${imgList['frog'+(l+1)]}"${iconStyle(l+1)} alt=""></i>`; }).join(''); }
 function updateHud(){
   updateNextIcon(); updateEvoWidget();
   document.getElementById('scoreVal').textContent=score; document.getElementById('bestVal').textContent=Math.max(best,score);

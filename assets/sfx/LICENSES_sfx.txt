@@ -32,3 +32,5 @@ Magnet candidate sounds — sources (all CC0 / public domain, commercial use OK,
 Candidates: C1 gold_sack; C2 purchase jingle; C3 splash + pling + gold coin; C4 gold_sack + pling. Loudness normalized to -16 LUFS.
 - magnet_rattle_1..5.mp3 — coin rattle cut from gold_sack.wav (0.86–1.66 s, CC0), random slices with slight pitch change and overlap → no audible loop; length grows with the number of pulled pairs (1–5).
 - magnet_pling_1..3.mp3 — ElevenLabs SFX v3 (our account), "bright magical golden pling".
+
+ui_click.mp3 replaced 2026-12-20 (owner picked variant E): ElevenLabs Sound Effects v3, generated in the owner's paid ElevenLabs account (commercial use per the account plan); trimmed to 0.3 s, mono 96 kbps. Source: 40_SFX/UI_звуки_ElevenLabs/2026-12-20_ui_click_E.mp3.
